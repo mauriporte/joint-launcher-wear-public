@@ -14,7 +14,7 @@ object Config {
     /** The TV's media_player (play/pause, volume) and remote (Home/Back keys); blank = not configured. */
     var tv = ""; private set
     var tvRemote = ""; private set
-    /** The shared master overlay on .30 (LAN URL), read for the A.R.T. accent (blank = always the orange). */
+    /** A shared JSON with an "accent" ("#RRGGBB"), read with the HA token (blank = always the orange). */
     var master = ""; private set
     var loaded = false; private set
 

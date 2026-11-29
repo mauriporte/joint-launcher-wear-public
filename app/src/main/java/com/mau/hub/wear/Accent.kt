@@ -11,11 +11,11 @@ import java.util.concurrent.TimeUnit
 
 val ORANGE = Color(0xFFE8650A)
 
-/** The A.R.T. accent; call [loadAccent] before drawing (app, tile, watch face). */
+/** The accent; call [loadAccent] before drawing (app, tile, watch face). */
 var Accent = ORANGE
     private set
 
-/** files/accent ("#RRGGBB", this watch only, pushed over adb) > the master's shared "accent" (cached in files/accent_shared) > orange. */
+/** files/accent ("#RRGGBB", this watch only, pushed over adb) > the shared "accent" from Config.master (cached in files/accent_shared) > orange. */
 fun loadAccent(ctx: Context) {
     Accent = readHex(ctx, "accent") ?: readHex(ctx, "accent_shared") ?: ORANGE
 }
@@ -24,7 +24,7 @@ fun hexColor(s: String): Color? = s.takeIf { Regex("#[0-9A-Fa-f]{6}").matches(it
 
 private fun readHex(ctx: Context, name: String) = File(ctx.filesDir, name).takeIf { it.exists() }?.readText()?.trim()?.let(::hexColor)
 
-/** Re-reads the master on .30 (blocking; off the main thread). Unreachable keeps the cache; a master without "accent" clears it. */
+/** Re-reads Config.master (blocking; off the main thread). Unreachable keeps the cache; a JSON without "accent" clears it. */
 fun refreshAccent(ctx: Context) {
     val token = File(ctx.filesDir, "token").takeIf { it.exists() }?.readText()?.trim().orEmpty()
     if (Config.master.isBlank() || token.isEmpty()) return

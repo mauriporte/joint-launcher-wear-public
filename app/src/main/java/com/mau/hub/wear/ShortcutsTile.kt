@@ -43,7 +43,7 @@ class Shortcut(val label: String, val icon: ImageVector, val tint: Color, val pk
 private const val MAU = "io.mau.watch"
 private const val MAU_MAIN = "io.mau.watch.MainActivity"
 
-/** Joint Remote's watch screen (the A.R.T. Remote app): straight to the remote when a device is already picked. */
+/** Joint Remote's watch screen (the Joint Remote app): straight to the remote when a device is already picked. */
 val REMOTE = "com.mau.remote" to "com.mau.remote.wear.WearActivity"
 val MAUHA = MAU to MAU_MAIN
 

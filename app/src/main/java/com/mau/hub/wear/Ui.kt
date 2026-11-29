@@ -318,7 +318,7 @@ fun TvButtons(ha: Ha) {
     }
 }
 
-/** Bare icon button (A.R.T. Tablet's style: no filled circle), with a tick on press. */
+/** Bare icon button (no filled circle), with a tick on press. */
 @Composable
 fun Round(icon: ImageVector, label: String, big: Boolean = false, onClick: () -> Unit) {
     val haptic = LocalHapticFeedback.current
