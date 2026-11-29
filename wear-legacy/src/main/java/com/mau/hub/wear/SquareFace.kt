@@ -43,6 +43,8 @@ class SquareFace : CanvasWatchFaceService() {
         private val mauha by lazy { getDrawable(R.drawable.ic_mauha)!! }
         private val dnd by lazy { getDrawable(R.drawable.ic_dnd)!! }
         private val bolt by lazy { getDrawable(R.drawable.ic_charging)!! }
+        private val saver by lazy { getDrawable(R.drawable.ic_saver)!! }
+        private val flux by lazy { getDrawable(R.drawable.ic_flux)!! }
         /** Home, Back, Vol−, Vol+ under the clock, like the Fossil's row (play/pause left out on the SW3). */
         private val keys by lazy {
             listOf(
@@ -181,6 +183,9 @@ class SquareFace : CanvasWatchFaceService() {
                 val rx = (w - clockLeft / 2).toInt()
                 mauha.setBounds(rx - s / 2, cy - s / 2, rx + s / 2, cy + s / 2)
                 mauha.draw(canvas)
+                // the screensavers, level with the logo: projectM's witchcraft top right, Flux top left
+                draw(canvas, saver, w * 0.88f, iconTop + icon / 2f, w * 0.08f, 0xFF9A9DA8.toInt())
+                draw(canvas, flux, w * 0.12f, iconTop + icon / 2f, w * 0.08f, 0xFF9A9DA8.toInt())
 
                 // the key row between the clock and the bottom edge, evenly spaced
                 keySize = w * 0.15f
@@ -210,13 +215,18 @@ class SquareFace : CanvasWatchFaceService() {
 
         private fun tvVolume(service: String) = call("media_player", service, JSONObject().put("entity_id", BuildConfig.TV))
 
-        /** Left: Joint Remote; right: MauHomeAssist; the clock: its 8-button ring (the Fossil's tile); the row: TV keys. */
+        /** Top corners: the screensavers (left Flux, right witchcraft). Left: Joint Remote; right: MauHomeAssist; the clock: its 8-button ring (the Fossil's tile); the row: TV keys. */
         override fun onTapCommand(tapType: Int, x: Int, y: Int, eventTime: Long) {
             if (tapType != WatchFaceService.TAP_TYPE_TAP || ambient) return
             val w = surfaceHolder.surfaceFrame.width()
             val ks = keys
             if (ks.isNotEmpty() && y >= keysTop - keySize * 0.2f && y <= keysTop + keySize * 1.2f) {
                 ks[(x * ks.size / w).coerceIn(0, ks.lastIndex)].second()
+                return
+            }
+            if ((x > w * 0.75f || x < w * 0.25f) && y < surfaceHolder.surfaceFrame.height() * 0.22f) {
+                val loop = if (x < w * 0.25f) ScreensaverActivity.FLUX else ScreensaverActivity.WITCHCRAFT
+                startActivity(Intent(this@SquareFace, ScreensaverActivity::class.java).putExtra(ScreensaverActivity.LOOP, loop).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 return
             }
             val intent = when {

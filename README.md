@@ -37,6 +37,15 @@ checkout of [ha-companion-revamped-public](https://github.com/mauriporte/ha-comp
 With `assistants` set there, the SW3's home list gets **Hablar**: pick an assistant and dictate. The request goes over
 the phone's HA socket and the answer stays on screen (Android Wear 1.5 has no keyboard, so there's no Escribir).
 
+`phone-sw3` carries the SW3 APK inside it (Android Wear 1.x packaged install): install or update the phone app, then
+in the Wear OS app use Advanced settings → Resync apps, and the watch gets it without Bluetooth adb.
+
+## Screensavers
+
+Two looping projectM visuals, full screen on black, the screen kept on until a tap, Back or 10 minutes. On the
+round watch: the sparkle right of the face's logo (or the Salvapantallas tile) and the equalizer left of it. On the
+SW3: the top-right and top-left corners.
+
 ## License
 
 MIT, see `LICENSE`.

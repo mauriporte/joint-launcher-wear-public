@@ -159,7 +159,7 @@ class ShortcutsTile : TileService() {
             }
         }
 
-        private fun png(b: Bitmap): ResourceBuilders.ImageResource {
+        fun png(b: Bitmap): ResourceBuilders.ImageResource {
             val bytes = ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
             return ResourceBuilders.ImageResource.Builder().setInlineResource(
                 ResourceBuilders.InlineImageResource.Builder().setData(bytes).setWidthPx(b.width).setHeightPx(b.height)

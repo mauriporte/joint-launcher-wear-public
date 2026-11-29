@@ -9,6 +9,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.Paint
+import android.graphics.PointF
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
@@ -18,6 +19,8 @@ import android.text.TextPaint
 import android.view.SurfaceHolder
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Pause
@@ -121,6 +124,10 @@ class LauncherRenderer(
     private val small = 0.085f
     private val smallX = listOf(0.125f, 0.875f)
     private val button = 0.154f
+    // the screensaver icons either side of the top logo (the bottom center is where Wear draws its charging bolt):
+    // projectM's witchcraft right, Flux left
+    private val saver = PointF(0.66f, 0.075f)
+    private val flux = PointF(0.34f, 0.075f)
     private val buttons: List<Pair<ImageVector, () -> Unit>>
         get() = buildList {
             if (Config.tvRemote.isNotBlank()) {
@@ -193,6 +200,8 @@ class LauncherRenderer(
             val sy = clockF.centerY() * h - s / 2
             ShortcutsTile.drawIcon(canvas, Icons.Filled.SettingsRemote, smallX[0] * w - s / 2, sy, s, Accent.toArgb())
             ShortcutsTile.drawIcon(canvas, Icons.Filled.Home, smallX[1] * w - s / 2, sy, s, 0xFF03A9F4.toInt())
+            ShortcutsTile.drawIcon(canvas, Icons.Filled.AutoAwesome, saver.x * w - s / 2, saver.y * h - s / 2, s, 0xFF9A9DA8.toInt())
+            ShortcutsTile.drawIcon(canvas, Icons.Filled.GraphicEq, flux.x * w - s / 2, flux.y * h - s / 2, s, 0xFF9A9DA8.toInt())
         }
         if (hours.flipping(now) || minutes.flipping(now)) invalidate()
     }
@@ -242,6 +251,8 @@ class LauncherRenderer(
             pillF.contains(fx, fy) -> open(if (player != null) "playing" else null)
             fy in clockF.top..clockF.bottom && fx < 0.22f -> launch(ctx, REMOTE)
             fy in clockF.top..clockF.bottom && fx > 0.78f -> launch(ctx, MAUHA)
+            fx in 0.59f..0.76f && fy < 0.15f -> saver(ScreensaverActivity.WITCHCRAFT)
+            fx in 0.24f..0.41f && fy < 0.15f -> saver(ScreensaverActivity.FLUX)
             fy < pillF.top -> open(null) // icon or clock
             fy in rowTop..rowTop + button -> {
                 val bs = buttons
@@ -254,6 +265,9 @@ class LauncherRenderer(
             }
         }
     }
+
+    private fun saver(loop: String) =
+        ctx.startActivity(Intent(ctx, ScreensaverActivity::class.java).putExtra(ScreensaverActivity.LOOP, loop).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 
     private fun open(route: String?) {
         ctx.startActivity(Intent(ctx, MainActivity::class.java).putExtra("route", route).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

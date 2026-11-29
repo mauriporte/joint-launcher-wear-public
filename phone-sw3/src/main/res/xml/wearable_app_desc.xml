@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android Wear 1.x packaged install: the phone's Wear OS app pushes res/raw/wearable_app.apk (wear-legacy, copied in at
+     build time) to the SW3 whenever this phone app is installed or updated, no adb needed. Keep these in step with
+     wear-legacy's versionCode/versionName, or the watch keeps its copy. -->
+<wearableApp package="com.mau.hub.wear.sw3">
+    <versionCode>10</versionCode>
+    <versionName>0.10-legacy</versionName>
+    <rawPathResId>wearable_app</rawPathResId>
+</wearableApp>
