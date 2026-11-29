@@ -130,7 +130,7 @@ class Ha(private val ctx: Context) {
     }
 
     private fun subscribe() {
-        val ids = (dash?.all.orEmpty() + HaConfig.servers.flatMap { it.ids } + HaConfig.extra + HaConfig.ring.map { it.id }).toSet()
+        val ids = (dash?.all.orEmpty() + HaConfig.servers.flatMap { it.ids } + HaConfig.extra + HaConfig.ring.map { it.id } + HaConfig.assistants.map { it.language }.filter { it.isNotBlank() }).toSet()
         subId = send(JSONObject().put("type", "subscribe_entities").put("entity_ids", JSONArray(ids.toList())))
     }
 
@@ -164,6 +164,22 @@ class Ha(private val ctx: Context) {
         } ?: run { lastError = "sin respuesta"; return false }
         if (!r.optBoolean("success")) lastError = r.optJSONObject("error")?.optString("message") ?: "falló"
         return r.optBoolean("success")
+    }
+
+    /** Per assistant (by its place in config): the open conversation and when its last reply came (one continues for 10 idle minutes, like the Fossil's). */
+    private val conversations = HashMap<Int, Pair<String, Long>>()
+
+    /** Asks [who] through the phone's HA socket; null when HA can't be reached or doesn't answer in 150 s. */
+    suspend fun ask(who: Assistant, text: String): String? {
+        val now = System.currentTimeMillis()
+        val conv = conversations[who.slot]?.takeIf { now - it.second < 10 * 60_000 }?.first
+        val r = withTimeoutOrNull(150_000) {
+            suspendCancellableCoroutine<JSONObject> { c -> send(Assistant.request(who, text, states[who.language]?.state, conv)) { c.resume(it) } }
+        } ?: return null
+        if (!r.optBoolean("success")) return r.optJSONObject("error")?.optString("message") ?: "${who.label} no aceptó la petición"
+        val res = r.optJSONObject("result")
+        res?.optString("conversation_id")?.ifBlank { null }?.let { conversations[who.slot] = it to System.currentTimeMillis() }
+        return Assistant.replyText(res).ifBlank { "(sin respuesta)" }
     }
 
     /** The panel's state from the live subscription, waiting out "arming" and a slow first load. */

@@ -52,6 +52,7 @@ import androidx.compose.material.icons.filled.Light
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Monitor
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.MusicNote
@@ -99,7 +100,7 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 // MauHomeAssist's screens for the SW3's square 320px screen, in plain Compose (Wear Compose needs Android 7.1+).
-// Look and logic follow io.mau.watch/Ui.kt; cameras, chats and the voice assistant aren't here yet (phase 2).
+// Look and logic follow io.mau.watch/Ui.kt; cameras and chats aren't here yet (phase 2).
 
 // HA dark theme palette
 val HaBlue = Color(0xFF03A9F4)
@@ -138,6 +139,8 @@ fun HaApp(ha: Ha, start: String, finish: () -> Unit) {
             route == "home" -> Home(ha, go)
             route == "ring" -> Ring(ha, go)
             route == "res" -> Summaries(ha)
+            route == "talk" -> TalkPick(go)
+            parts[0] == "talk" -> HaConfig.assistants.getOrNull(parts[1].toInt())?.let { Talk(ha, it) }
             d == null -> Loading(ha)
             route == "fav" -> Pages(ha, d.fav, Amber)
             route == "list/menus" -> GroupList(ha, "Menús", d.menus, HaBlue, { Icons.Filled.Dns }) { go("group/menus/$it") }
@@ -177,6 +180,9 @@ fun Home(ha: Ha, go: (String) -> Unit) {
         item { Text("MauHomeAssist", color = HaBlue, fontSize = 14.sp, modifier = Modifier.fillMaxWidth().padding(top = 18.dp), textAlign = TextAlign.Center) }
         if (ha.status.isNotEmpty()) item { Text(ha.status, color = Muted, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
         item { SectionChip("Accesos", Icons.Filled.Star, Amber, "Los 8 botones y la alarma") { go("ring") } }
+        if (HaConfig.assistants.isNotEmpty()) item {
+            SectionChip("Hablar", Icons.Filled.Mic, Color(0xFFE8650A), HaConfig.assistants.joinToString(" · ") { it.label }) { go("talk") }
+        }
         item { SectionChip("Favoritos", Icons.Filled.Star, Amber, d?.let { "${shown(it.fav.ids).size} entidades" }) { go("fav") } }
         item { SectionChip("Menús", Icons.Filled.Apps, HaBlue, d?.let { "${it.menus.size} servidores" }) { go("list/menus") } }
         item { SectionChip("Áreas", Icons.Filled.Home, Ok, d?.let { "${it.areas.size} áreas" }) { go("list/areas") } }

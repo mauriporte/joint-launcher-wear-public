@@ -14,8 +14,8 @@ android {
         applicationId = "com.mau.hub.wear"
         minSdk = 23
         targetSdk = 34
-        versionCode = 7
-        versionName = "0.7-legacy"
+        versionCode = 8
+        versionName = "0.8-legacy"
         applicationIdSuffix = ".sw3" // its own package, never confused with the Fossil build
         // the TV's entities for the face's Home/Back/volume keys, from the Fossil launcher's config (git-ignored)
         val launcher = file("../app/src/main/assets/config.json").takeIf { it.exists() }
@@ -40,7 +40,7 @@ android {
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true; buildConfig = true }
     sourceSets["main"].java.srcDir("../sw3common") // relay paths + chunking, shared with phone-sw3
-    sourceSets["main"].assets.srcDir("../../ha-companion-revamped-public/mauwatch/app/src/main/assets") // MauHomeAssist's config.json
+    sourceSets["main"].assets.srcDir("../../ha-companion-revamped-public/watch/app/src/main/assets") // MauHomeAssist's config.json
 }
 
 dependencies {

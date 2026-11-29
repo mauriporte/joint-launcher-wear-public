@@ -20,6 +20,8 @@ object HaConfig {
     var away = ""; private set
     var servers: List<Server> = emptyList(); private set
     var ring: List<RingButton> = emptyList(); private set
+    /** The voice assistants for Hablar (empty = no Hablar on the home list). */
+    var assistants: List<Assistant> = emptyList(); private set
     private var loaded = false
 
     fun load(ctx: Context) {
@@ -41,6 +43,7 @@ object HaConfig {
         ring = j.optJSONArray("ring").objects().map {
             RingButton(it.optString("id"), it.optString("icon"), it.optString("color"), it.str("route"), it.optBoolean("solidOn"))
         }
+        assistants = j.optJSONArray("assistants").objects().mapIndexed { i, a -> Assistant(i, a.optString("name"), a.optString("agent"), a.optString("language")) }
         loaded = true
     }
 

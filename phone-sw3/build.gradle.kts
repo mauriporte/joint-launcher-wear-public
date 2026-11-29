@@ -23,7 +23,7 @@ android {
     kotlinOptions { jvmTarget = "17" }
     sourceSets["main"].java.srcDir("../sw3common") // relay paths + chunking, shared with the watch
     // homeUrl comes from MauHomeAssist's config (same home)
-    sourceSets["main"].assets.srcDir("../../ha-companion-revamped-public/mauwatch/app/src/main/assets")
+    sourceSets["main"].assets.srcDir("../../ha-companion-revamped-public/watch/app/src/main/assets")
 }
 
 dependencies {

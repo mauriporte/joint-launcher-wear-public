@@ -33,7 +33,9 @@ Joint Launcher's look on a round Wear OS watch (built for a Fossil Gen 6, Wear O
 
 `wear-legacy` (Sony SmartWatch 3) and `phone-sw3` (its phone helper) read MauHomeAssist's `config.json` from a sibling
 checkout of [ha-companion-revamped-public](https://github.com/mauriporte/ha-companion-revamped-public)
-(`mauwatch/app/src/main/assets`). See `docs/sw3-ha-relay.md`.
+(`watch/app/src/main/assets`). See `docs/sw3-ha-relay.md`.
+With `assistants` set there, the SW3's home list gets **Hablar**: pick an assistant and dictate. The request goes over
+the phone's HA socket and the answer stays on screen (Android Wear 1.5 has no keyboard, so there's no Escribir).
 
 ## License
 

@@ -1,6 +1,6 @@
 package com.mau.hub.wear
 
-// copied from MauHomeAssist (ha-companion-revamped-public/mauwatch, io.mau.watch/Dash.kt): keep the two in sync
+// copied from MauHomeAssist (ha-companion-revamped-public/watch, Dash.kt): keep the two in sync
 
 import org.json.JSONArray
 import org.json.JSONObject
