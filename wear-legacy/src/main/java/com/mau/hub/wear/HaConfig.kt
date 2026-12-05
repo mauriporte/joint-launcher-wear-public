@@ -22,6 +22,8 @@ object HaConfig {
     var ring: List<RingButton> = emptyList(); private set
     /** The voice assistants for Hablar (empty = no Hablar on the home list). */
     var assistants: List<Assistant> = emptyList(); private set
+    /** Push-to-talk's pipeline, one WITH TTS so the phone can speak the answer (blank = the first assistant's). */
+    var pttPipeline = ""; private set
     private var loaded = false
 
     fun load(ctx: Context) {
@@ -43,7 +45,8 @@ object HaConfig {
         ring = j.optJSONArray("ring").objects().map {
             RingButton(it.optString("id"), it.optString("icon"), it.optString("color"), it.str("route"), it.optBoolean("solidOn"))
         }
-        assistants = j.optJSONArray("assistants").objects().mapIndexed { i, a -> Assistant(i, a.optString("name"), a.optString("agent"), a.optString("language")) }
+        assistants = j.optJSONArray("assistants").objects().mapIndexed { i, a -> Assistant(i, a.optString("name"), a.optString("agent"), a.optString("language"), a.optString("pipeline")) }
+        pttPipeline = j.optString("pttPipeline")
         loaded = true
     }
 

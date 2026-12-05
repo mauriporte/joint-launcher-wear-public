@@ -20,6 +20,11 @@
                 <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
                 <data android:scheme="wear" android:host="*" android:pathPrefix="/ha" />
             </intent-filter>
+            <!-- push-to-talk: start, audio parts, end, cancel -->
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/ptt" />
+            </intent-filter>
         </service>
 
         <!-- the HA token is pasted here by hand; it never leaves the phone -->

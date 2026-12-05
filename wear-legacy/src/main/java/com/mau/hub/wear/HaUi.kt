@@ -53,6 +53,7 @@ import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.Monitor
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.MusicNote
@@ -140,6 +141,7 @@ fun HaApp(ha: Ha, start: String, finish: () -> Unit) {
             route == "ring" -> Ring(ha, go)
             route == "res" -> Summaries(ha)
             route == "talk" -> TalkPick(go)
+            route == "ptt" -> HaConfig.assistants.firstOrNull()?.let { PttScreen(ha, it) }
             parts[0] == "talk" -> HaConfig.assistants.getOrNull(parts[1].toInt())?.let { Talk(ha, it) }
             d == null -> Loading(ha)
             route == "fav" -> Pages(ha, d.fav, Amber)
@@ -180,6 +182,7 @@ fun Home(ha: Ha, go: (String) -> Unit) {
         item { Text("MauHomeAssist", color = HaBlue, fontSize = 14.sp, modifier = Modifier.fillMaxWidth().padding(top = 18.dp), textAlign = TextAlign.Center) }
         if (ha.status.isNotEmpty()) item { Text(ha.status, color = Muted, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
         item { SectionChip("Accesos", Icons.Filled.Star, Amber, "Los 8 botones y la alarma") { go("ring") } }
+        HaConfig.assistants.firstOrNull()?.let { first -> item { SectionChip("${first.label} PTT", Icons.Filled.SmartToy, Color(0xFFE8650A), "Pulsa y habla") { go("ptt") } } }
         if (HaConfig.assistants.isNotEmpty()) item {
             SectionChip("Hablar", Icons.Filled.Mic, Color(0xFFE8650A), HaConfig.assistants.joinToString(" · ") { it.label }) { go("talk") }
         }

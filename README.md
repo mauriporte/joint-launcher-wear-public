@@ -34,8 +34,12 @@ Joint Launcher's look on a round Wear OS watch (built for a Fossil Gen 6, Wear O
 `wear-legacy` (Sony SmartWatch 3) and `phone-sw3` (its phone helper) read MauHomeAssist's `config.json` from a sibling
 checkout of [ha-companion-revamped-public](https://github.com/mauriporte/ha-companion-revamped-public)
 (`watch/app/src/main/assets`). See `docs/sw3-ha-relay.md`.
-With `assistants` set there, the SW3's home list gets **Hablar**: pick an assistant and dictate. The request goes over
-the phone's HA socket and the answer stays on screen (Android Wear 1.5 has no keyboard, so there's no Escribir).
+With `assistants` set there, the SW3's home list gets **Hablar**: pick an assistant and talk. The watch records and
+sends the audio to the phone, HA turns it into text with that assistant's `pipeline`, and the question goes over the
+phone's HA socket; the answer stays on screen (Android Wear 1.5 has no keyboard, so there's no Escribir).
+It also gets **PTT** for the first assistant: tap to start and tap to send, or hold to talk and release to send (slide
+sideways to cancel, 30 s limit). The phone runs `pttPipeline` (blank = the first assistant's `pipeline`) on to TTS and
+plays the spoken answer; the text shows on the watch. The pipeline needs a TTS engine for the answer to be spoken.
 
 `phone-sw3` carries the SW3 APK inside it (Android Wear 1.x packaged install): install or update the phone app, then
 in the Wear OS app use Advanced settings → Resync apps, and the watch gets it without Bluetooth adb.

@@ -3,7 +3,7 @@
      build time) to the SW3 whenever this phone app is installed or updated, no adb needed. Keep these in step with
      wear-legacy's versionCode/versionName, or the watch keeps its copy. -->
 <wearableApp package="com.mau.hub.wear.sw3">
-    <versionCode>10</versionCode>
-    <versionName>0.10-legacy</versionName>
+    <versionCode>15</versionCode>
+    <versionName>0.15-legacy</versionName>
     <rawPathResId>wearable_app</rawPathResId>
 </wearableApp>

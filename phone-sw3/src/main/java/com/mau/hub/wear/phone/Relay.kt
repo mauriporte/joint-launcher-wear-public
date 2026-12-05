@@ -5,6 +5,7 @@ import com.google.android.gms.wearable.MessageEvent
 import com.google.android.gms.wearable.Wearable
 import com.google.android.gms.wearable.WearableListenerService
 import com.mau.hub.wear.Chunks
+import com.mau.hub.wear.PttWire
 import com.mau.hub.wear.RelayPaths
 import android.util.Log
 import okhttp3.MediaType.Companion.toMediaType
@@ -27,6 +28,11 @@ class Relay : WearableListenerService() {
             RelayPaths.WS -> Bridge.forward(this, String(m.data))
             RelayPaths.CLOSE -> Bridge.close()
             RelayPaths.CALL -> Bridge.call(this, String(m.data))
+            // the SW3's push-to-talk and Hablar dictation
+            PttWire.CANCEL -> Ptt.cancel()
+            PttWire.START -> Ptt.start(this, m.sourceNodeId, m.data)
+            PttWire.AUDIO -> Ptt.audio(m.data)
+            PttWire.END -> Ptt.end()
         }
     }
 }

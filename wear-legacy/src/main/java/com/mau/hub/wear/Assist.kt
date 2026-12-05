@@ -1,8 +1,7 @@
 package com.mau.hub.wear
 
-import android.app.Activity
-import android.content.Intent
-import android.speech.RecognizerIntent
+import android.Manifest
+import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -30,6 +29,7 @@ import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -41,17 +41,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
 /**
  * One HA assistant from config.json's "assistants" (the round app's format): a name, a conversation agent (blank =
- * HA's default) and optionally a select whose state picks the language ("English..." -> en, anything else -> es).
+ * HA's default), optionally a select whose state picks the language ("English..." -> en, anything else -> es) and the
+ * assist [pipeline] that turns Hablar's speech into text.
  */
-class Assistant(val slot: Int, name: String, val agent: String, val language: String) {
+class Assistant(val slot: Int, name: String, val agent: String, val language: String, val pipeline: String = "") {
     val label = name.ifBlank { "Asistente" }
 
     companion object {
@@ -99,9 +102,10 @@ private fun MicDisc(size: Int) = Box(
 ) { Icon(Icons.Filled.Mic, contentDescription = null, tint = Accent, modifier = Modifier.size((size * 0.45f).dp)) }
 
 /**
- * A conversation with [who]: opens the watch's speech recognizer right away (AW 1.5 has no keyboard, so voice is the
- * input), sends what it heard through the phone, and keeps the exchange on screen; the mic at the bottom asks again
- * in the same conversation.
+ * A conversation with [who]: starts listening right away (AW 1.5 has no keyboard, so voice is the input), tap the mic
+ * to send. The speech goes to the phone like push-to-talk and HA turns it into text with [Assistant.pipeline] (the
+ * watch's own Google dictation needs Google through the phone and can fail), then the text goes to [who] through the
+ * phone; the mic at the bottom asks again in the same conversation.
  */
 @Composable
 fun Talk(ha: Ha, who: Assistant) {
@@ -109,20 +113,31 @@ fun Talk(ha: Ha, who: Assistant) {
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val list = rememberLazyListState()
-    val listen = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
-        val heard = r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.trim()
-        if (r.resultCode != Activity.RESULT_OK || heard.isNullOrEmpty()) return@rememberLauncherForActivityResult
-        turns += Turn(true, heard)
-        busy = true
-        scope.launch {
-            turns += Turn(false, ha.ask(who, heard) ?: "${who.label} no respondió")
-            busy = false
+    val ctx = LocalContext.current
+    val mic = remember(who) {
+        SwPtt(ctx.applicationContext, Assistant.language(ha.states[who.language]?.state), who.pipeline) { said ->
+            val heard = said.trim()
+            if (heard.isEmpty()) return@SwPtt
+            turns += Turn(true, heard)
+            busy = true
+            scope.launch {
+                turns += Turn(false, ha.ask(who, heard) ?: "${who.label} no respondió")
+                busy = false
+            }
         }
     }
+    val perm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) mic.start() else turns += Turn(false, "Sin permiso de micrófono")
+    }
     val ask = {
-        runCatching {
-            listen.launch(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(RecognizerIntent.EXTRA_PROMPT, who.label))
-        }.onFailure { turns += Turn(false, "Este reloj no tiene dictado") }
+        if (mic.listening) mic.send()
+        else if (ctx.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) mic.start()
+        else perm.launch(Manifest.permission.RECORD_AUDIO)
+    }
+    DisposableEffect(who) { onDispose { mic.close() } }
+    LaunchedEffect(mic.listening) {
+        var n = 0
+        while (mic.listening) { delay(1000); mic.tick(++n) }
     }
     LaunchedEffect(who) { if (turns.isEmpty()) ask() }
     LaunchedEffect(turns.size, busy) { if (turns.isNotEmpty()) list.animateScrollToItem(turns.size) }
@@ -133,11 +148,20 @@ fun Talk(ha: Ha, who: Assistant) {
                 textAlign = if (t.mine) TextAlign.End else TextAlign.Start, modifier = Modifier.fillMaxWidth())
         }
         item {
-            if (busy) Row(verticalAlignment = Alignment.CenterVertically) {
+            val st = mic.state
+            if (busy || mic.busy) Row(verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator(color = Accent, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("${who.label} está pensando…", color = Muted, fontSize = 12.sp)
-            } else Box(Modifier.clickable { ask() }.padding(top = 4.dp)) { MicDisc(56) }
+                Text(if (busy) "${who.label} está pensando…" else "Escribiendo lo que dijiste…", color = Muted, fontSize = 12.sp)
+            } else Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                when (st) {
+                    is SwPtt.State.Listening -> Text("Escuchando… toca para enviar", color = Accent, fontSize = 12.sp)
+                    is SwPtt.State.Failed -> Text(st.why, color = Muted, fontSize = 12.sp, textAlign = TextAlign.Center)
+                    SwPtt.State.NoPhone -> Text("Sin móvil conectado (${Link.why})", color = Muted, fontSize = 12.sp, textAlign = TextAlign.Center)
+                    else -> {}
+                }
+                Box(Modifier.clickable { ask() }.padding(top = 4.dp)) { MicDisc(56) }
+            }
         }
     }
 }
